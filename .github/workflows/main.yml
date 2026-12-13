@@ -103,4 +103,4 @@ jobs:
           tools: composer:v2
           coverage: none
       - uses: ramsey/composer-install@v3
-      - run: vendor/bin/phpstan analyse --no-progress
+      - run: vendor/bin/phpstan analyse --no-progress --memory-limit=512M
