@@ -24,7 +24,7 @@
         "nikic/php-parser": "^4.19.4 || ^5.1",
         "phpstan/phpstan": "^2.1.5",
         "rector/rector": "^2.0.9",
-        "webmozart/assert": "^1.11"
+        "webmozart/assert": "^1.11 || ^2.0"
     },
     "require-dev": {
         "ergebnis/composer-normalize": "^2.45",
@@ -53,6 +53,16 @@
         "optimize-autoloader": true,
         "platform": {
             "php": "8.2"
+        },
+        "policy": {
+            "abandoned": {
+                "ignore": {
+                    "composer-unused/symbol-parser": {
+                        "reason": "The PHP 8.2-compatible version of the composer-unused dev tool still depends on this package.",
+                        "on-block": false
+                    }
+                }
+            }
         },
         "sort-packages": true
     }
