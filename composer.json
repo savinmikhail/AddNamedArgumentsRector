@@ -58,8 +58,8 @@
             "abandoned": {
                 "ignore": {
                     "composer-unused/symbol-parser": {
-                        "on-block": false,
-                        "reason": "The PHP 8.2-compatible version of the composer-unused dev tool still depends on this package."
+                        "reason": "The PHP 8.2-compatible version of the composer-unused dev tool still depends on this package.",
+                        "on-block": false
                     }
                 }
             }
