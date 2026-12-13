@@ -58,3 +58,37 @@ jobs:
         with:
           composer-options: --optimize-autoloader
       - run: task test
+
+  compatibility:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - php: '8.2'
+            assert: '^1.11'
+            prefer-lowest: '1'
+          - php: '8.2'
+            assert: '^2.0'
+            prefer-lowest: '1'
+          - php: '8.2'
+            assert: '^2.0'
+          - php: '8.6'
+            assert: '^2.0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: composer:v2
+          coverage: none
+      - name: Install test dependencies
+        env:
+          ASSERT_CONSTRAINT: ${{ matrix.assert }}
+          COMPOSER_PREFER_LOWEST: ${{ matrix.prefer-lowest }}
+        run: |
+          # Dev tooling can constrain Assert independently of the library.
+          jq 'del(.config.platform) | ."require-dev" |= {"phpunit/phpunit": ."phpunit/phpunit"}' composer.json > composer.ci.json
+          COMPOSER=composer.ci.json composer update --with "webmozart/assert:${ASSERT_CONSTRAINT}" --prefer-stable --no-interaction --no-progress
+          composer show webmozart/assert
+      - run: vendor/bin/phpunit
