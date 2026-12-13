@@ -57,54 +57,35 @@ final readonly class Reflection
     public static function getFunctionReflection(
         FuncCall|StaticCall|MethodCall|New_ $node,
         ?ClassReflection $classReflection,
-    ): null|ReflectionFunctionAbstract|false {
-        if (self::isFuncCall($node)) {
-            return self::resolveFunction($node);
+    ): ?ReflectionFunctionAbstract {
+        if ($node instanceof FuncCall && $node->name instanceof Name) {
+            return self::resolveFunction($node->name);
         }
 
-        if (self::isMethodOrStaticCall($node, $classReflection)) {
-            return self::resolveMethod($node, $classReflection);
+        if ($classReflection === null) {
+            return null;
         }
 
-        if (self::isConstructorCall($node, $classReflection)) {
-            return self::resolveConstructor($classReflection);
+        if (($node instanceof MethodCall || $node instanceof StaticCall) && $node->name instanceof Node\Identifier) {
+            return self::resolveMethod($node->name->name, $classReflection);
         }
 
-        return null;
+        return $node instanceof New_ ? self::resolveConstructor($classReflection) : null;
     }
 
-    private static function isFuncCall(Node $node): bool
-    {
-        return $node instanceof FuncCall && $node->name instanceof Name;
-    }
-
-    private static function isMethodOrStaticCall(Node $node, ?ClassReflection $classReflection): bool
-    {
-        return ($node instanceof MethodCall || $node instanceof StaticCall)
-            && $classReflection !== null
-            && $node->name instanceof Node\Identifier;
-    }
-
-    private static function isConstructorCall(Node $node, ?ClassReflection $classReflection): bool
-    {
-        return $node instanceof New_ && $classReflection !== null;
-    }
-
-    private static function resolveFunction(FuncCall $node): ?ReflectionFunctionAbstract
+    private static function resolveFunction(Name $name): ?ReflectionFunctionAbstract
     {
         try {
-            return new ReflectionFunction((string) $node->name);
+            return new ReflectionFunction((string) $name);
         } catch (ReflectionException) {
             return null;
         }
     }
 
     private static function resolveMethod(
-        MethodCall|StaticCall $node,
+        string $methodName,
         ClassReflection $classReflection,
-    ): null|ReflectionFunctionAbstract|false {
-        $methodName = $node->name->name;
-
+    ): ?ReflectionFunctionAbstract {
         try {
             $native = $classReflection->getNativeReflection();
             if (! $native->hasMethod($methodName)) {
@@ -149,10 +130,6 @@ final readonly class Reflection
     private function fetchClass(Name $name, Node $contextNode): ?ClassReflection
     {
         $className = $this->nodeNameResolver->getName(node: $name);
-        if ($className === null) {
-            return null;
-        }
-
         $scope = $contextNode->getAttribute(key: AttributeKey::SCOPE);
         if ($scope instanceof Scope) {
             $lowerClassName = strtolower($className);

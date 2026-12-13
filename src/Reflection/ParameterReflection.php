@@ -69,14 +69,11 @@ final readonly class ParameterReflection
             return [];
         }
 
-        if ($node->name instanceof Identifier) {
-            $methodName = $node->name->name;
-        } elseif ($node->name instanceof Name) {
-            $methodName = (string) $node->name;
-        } else {
+        if (! $node->name instanceof Identifier) {
             return [];
         }
 
+        $methodName = $node->name->name;
         if (! $classReflection->hasMethod(methodName: $methodName)) {
             return [];
         }
@@ -111,6 +108,10 @@ final readonly class ParameterReflection
         }
 
         $scope = $node->getAttribute(key: AttributeKey::SCOPE);
+        if (! $scope instanceof Scope) {
+            return [];
+        }
+
         $reflection = $callerType->getMethod($methodName, $scope);
 
         try {
@@ -167,6 +168,9 @@ final readonly class ParameterReflection
         }
 
         $scope = $node->getAttribute(key: AttributeKey::SCOPE);
+        if ($scope !== null && ! $scope instanceof Scope) {
+            return [];
+        }
 
         if (! $this->reflectionProvider->hasFunction(new Name(name: $calledName), $scope)) {
             return [];
@@ -208,10 +212,6 @@ final readonly class ParameterReflection
     private function resolveClassReflectionFromName(Name $name, Scope $scope): ?ClassReflection
     {
         $className = $this->nodeNameResolver->getName(node: $name);
-
-        if ($className === null) {
-            return null;
-        }
 
         $lowerClassName = strtolower($className);
 

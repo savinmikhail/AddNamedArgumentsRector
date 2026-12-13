@@ -31,7 +31,7 @@ tasks:
           CLI_ARGS: "--dry-run {{.CLI_ARGS}}"
 
   stan:
-    cmd: 'docker compose exec rector-php sh -c "vendor/bin/phpstan {{.CLI_ARGS}}"'
+    cmd: 'docker compose exec rector-php sh -c "php -d memory_limit=512M vendor/bin/phpstan {{.CLI_ARGS}}"'
 
   install:
     deps: [up]
@@ -73,7 +73,7 @@ tasks:
     deps: [install]
     cmds:
       - task: cs
-#      - task: stan
+      - task: stan
       - task: rector
       - task: test
       - task: composer-validate

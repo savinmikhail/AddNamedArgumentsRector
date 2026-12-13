@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace SavinMikhail\AddNamedArgumentsRector\Config;
 
-use PhpParser\Node;
+use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\VariadicPlaceholder;
 use PHPStan\BetterReflection\Reflection\Adapter\ReflectionClass;
 use PHPStan\BetterReflection\Reflection\Adapter\ReflectionEnum;
 use PHPStan\Reflection\ClassReflection;
@@ -59,7 +60,7 @@ final readonly class DefaultStrategy implements ConfigStrategy
     }
 
     /**
-     * @param Node[] $args
+     * @param array<Arg|VariadicPlaceholder> $args
      * @param ExtendedParameterReflection[] $parameters
      */
     private static function areArgumentsSuitable(array $args, array $parameters): bool
@@ -70,12 +71,8 @@ final readonly class DefaultStrategy implements ConfigStrategy
                 return false;
             }
 
-            if ($arg instanceof Node\VariadicPlaceholder) {
-                return false;
-            }
-
             // Skip unpacking arguments (...$var)
-            if ($arg->unpack) {
+            if (! $arg instanceof Arg || $arg->unpack) {
                 return false;
             }
 
