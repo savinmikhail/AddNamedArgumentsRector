@@ -35,6 +35,7 @@ use function array_key_exists;
 use function constant;
 use function count;
 use function defined;
+use function get_debug_type;
 use function is_array;
 use function is_bool;
 use function is_string;
@@ -340,7 +341,11 @@ final class AddNamedArgumentsRector extends AbstractRector implements MinPhpVers
         }
 
         if ($strategyClass !== null) {
-            if (! is_string($strategyClass) || ! class_exists(class: $strategyClass)) {
+            if (! is_string($strategyClass)) {
+                throw new InvalidArgumentException(message: 'Strategy must be a class name, ' . get_debug_type($strategyClass) . ' given.');
+            }
+
+            if (! class_exists(class: $strategyClass)) {
                 throw new InvalidArgumentException(message: "Class {$strategyClass} does not exist.");
             }
 

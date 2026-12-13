@@ -1,6 +1,6 @@
 parameters:
 	paths:
 		- src
-	level: 8
+	level: 10
 	parallel:
 		maximumNumberOfProcesses: 1

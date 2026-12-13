@@ -108,6 +108,10 @@ final readonly class ParameterReflection
         }
 
         $scope = $node->getAttribute(key: AttributeKey::SCOPE);
+        if (! $scope instanceof Scope) {
+            return [];
+        }
+
         $reflection = $callerType->getMethod($methodName, $scope);
 
         try {
@@ -164,6 +168,9 @@ final readonly class ParameterReflection
         }
 
         $scope = $node->getAttribute(key: AttributeKey::SCOPE);
+        if ($scope !== null && ! $scope instanceof Scope) {
+            return [];
+        }
 
         if (! $this->reflectionProvider->hasFunction(new Name(name: $calledName), $scope)) {
             return [];
