@@ -319,6 +319,7 @@ final class AddNamedArgumentsRector extends AbstractRector implements MinPhpVers
         return null;
     }
 
+    /** @return PhpVersion::PHP_80 */
     public function provideMinPhpVersion(): int
     {
         return PhpVersion::PHP_80;
