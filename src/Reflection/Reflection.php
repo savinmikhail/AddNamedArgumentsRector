@@ -57,7 +57,7 @@ final readonly class Reflection
     public static function getFunctionReflection(
         FuncCall|StaticCall|MethodCall|New_ $node,
         ?ClassReflection $classReflection,
-    ): null|ReflectionFunctionAbstract|false {
+    ): ?ReflectionFunctionAbstract {
         if (self::isFuncCall($node)) {
             return self::resolveFunction($node);
         }
@@ -102,7 +102,7 @@ final readonly class Reflection
     private static function resolveMethod(
         MethodCall|StaticCall $node,
         ClassReflection $classReflection,
-    ): null|ReflectionFunctionAbstract|false {
+    ): ?ReflectionFunctionAbstract {
         $methodName = $node->name->name;
 
         try {
@@ -149,10 +149,6 @@ final readonly class Reflection
     private function fetchClass(Name $name, Node $contextNode): ?ClassReflection
     {
         $className = $this->nodeNameResolver->getName(node: $name);
-        if ($className === null) {
-            return null;
-        }
-
         $scope = $contextNode->getAttribute(key: AttributeKey::SCOPE);
         if ($scope instanceof Scope) {
             $lowerClassName = strtolower($className);

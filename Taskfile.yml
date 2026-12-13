@@ -73,7 +73,7 @@ tasks:
     deps: [install]
     cmds:
       - task: cs
-#      - task: stan
+      - task: stan
       - task: rector
       - task: test
       - task: composer-validate

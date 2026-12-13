@@ -16,7 +16,6 @@ use PhpParser\Node\Identifier;
 use PHPStan\Reflection\ClassReflection;
 use PHPStan\Reflection\ExtendedParameterReflection;
 use PHPStan\Reflection\ReflectionProvider;
-use PHPStan\Type\ConstantScalarType;
 use Rector\Contract\Rector\ConfigurableRectorInterface;
 use Rector\NodeNameResolver\NodeNameResolver;
 use Rector\NodeTypeResolver\NodeTypeResolver;
@@ -151,14 +150,14 @@ final class AddNamedArgumentsRector extends AbstractRector implements MinPhpVers
         $variadicArgCounters = [];
         $hasChanges = false;
         foreach ($node->args as $index => $arg) {
-            $parameter = $this->resolveParameterForArgumentIndex(parameters: $parameters, index: $index);
-            if ($parameter === null) {
+            if (! $arg instanceof Arg || $arg->name !== null) {
                 $namedArgs[] = $arg;
 
                 continue;
             }
 
-            if ($arg->name !== null) {
+            $parameter = $this->resolveParameterForArgumentIndex(parameters: $parameters, index: $index);
+            if ($parameter === null) {
                 $namedArgs[] = $arg;
 
                 continue;
@@ -214,11 +213,15 @@ final class AddNamedArgumentsRector extends AbstractRector implements MinPhpVers
             return false;
         }
 
-        if ($defaultValue instanceof ConstantScalarType) {
-            $defaultValue = $defaultValue->getValue();
+        if ($defaultValue === null) {
+            return $argValue === null;
         }
 
-        return $argValue === $defaultValue;
+        $defaultValues = $defaultValue->getConstantScalarValues();
+
+        return $defaultValue->isConstantScalarValue()->yes()
+            && count($defaultValues) === 1
+            && $argValue === $defaultValues[0];
     }
 
     /**
